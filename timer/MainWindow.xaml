@@ -1,0 +1,112 @@
+<Window x:Class="timer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:timer"
+        mc:Ignorable="d"
+        Title="Timer" Height="450" Width="800"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style x:Key="CircularButton" TargetType="Button">
+            <Setter Property="Width" Value="50"/>
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Background" Value="#FF333333"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#FF404040"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Ellipse Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="{TemplateBinding BorderThickness}"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Storyboard x:Key="BlinkAnimation">
+            <ColorAnimation Storyboard.TargetName="InlineTimeInput"
+                            Storyboard.TargetProperty="(TextBox.Foreground).(SolidColorBrush.Color)"
+                            From="Black" To="LightBlue" Duration="0:0:0.1" AutoReverse="True"/>
+        </Storyboard>
+    </Window.Resources>
+    <Grid>
+        <!-- Main grid to divide the window into two columns -->
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="250" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left side: Timer -->
+        <Grid Grid.Column="0" Margin="10">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <!-- Button to start the timer -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button x:Name="StartButton" Style="{StaticResource CircularButton}">
+                        <Path Data="M128 96v320l256-160z" Fill="White" Width="20" Height="20" Stretch="Uniform" />
+                    </Button>
+                    <Button x:Name="PauseButton" Style="{StaticResource CircularButton}">
+                        <Path Data="M176 64h-32c-17.673 0-32 14.327-32 32v320c0 17.673 14.327 32 32 32h32c17.673 0 32-14.327 32-32V96c0-17.673-14.327-32-32-32zm192 0h-32c-17.673 0-32 14.327-32 32v320c0 17.673 14.327 32 32 32h32c17.673 0 32-14.327 32-32V96c0-17.673-14.327-32-32-32z" Fill="White" Width="20" Height="20" Stretch="Uniform" />
+                    </Button>
+                    <Button x:Name="StopButton" Style="{StaticResource CircularButton}">
+                        <Path Data="M128 128h256v256H128z" Fill="White" Width="20" Height="20" Stretch="Uniform" />
+                    </Button>
+                    <Button x:Name="RepeatButton" Style="{StaticResource CircularButton}">
+                        <Path Data="M400 148l-21.12-21.12a144 144 0 0 0-203.76 0L128 174.12A192 192 0 0 1 424.12 128H384v48h128V64h-48v48.12A240 240 0 0 0 104.88 199.88L128 223a192 192 0 0 1 272-75zM112 364l21.12 21.12a144 144 0 0 0 203.76 0L384 337.88A192 192 0 0 1 87.88 384H128v-48H0v112h48v-48.12A240 240 0 0 0 407.12 312.12L384 289a192 192 0 0 1-272 75z" Fill="White" Width="20" Height="20" Stretch="Uniform" />
+                    </Button>
+                </StackPanel>
+
+                <!-- Visual display for the timer -->
+                <Grid Width="200" Height="200" Margin="10" MouseLeftButtonUp="TimerDisplay_MouseLeftButtonUp" Background="Transparent">
+                    <!-- Background for the circle -->
+                    <Ellipse x:Name="TrackCircle" Stroke="Green" StrokeThickness="10" Opacity="0.3"/>
+                    
+                    <!-- Draining circle effect -->
+                    <Ellipse x:Name="ProgressCircle" Stroke="Green" StrokeThickness="10" RenderTransformOrigin="0.5,0.5">
+                        <Ellipse.RenderTransform>
+                            <RotateTransform Angle="-90" />
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
+
+                    <!-- Grid for holding the editable time display -->
+                    <Grid>
+                        <TextBlock x:Name="TimerTextBlock" Text="00:00:00" FontSize="32" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBox x:Name="InlineTimeInput" Visibility="Collapsed" Text="00:00:00" FontSize="32" HorizontalAlignment="Center" VerticalAlignment="Center" Width="140" TextAlignment="Center" BorderThickness="0" Background="Transparent" LostFocus="InlineTimeInput_LostFocus" KeyDown="InlineTimeInput_KeyDown" PreviewTextInput="NumberValidationTextBox" PreviewKeyDown="InlineTimeInput_PreviewKeyDown"/>
+                    </Grid>
+                </Grid>
+            </StackPanel>
+        </Grid>
+
+        <!-- Right side: Student Calculator -->
+        <Grid Grid.Column="1" Background="#FF333333">
+            <StackPanel Margin="10">
+                <!-- Title for the calculator -->
+                <TextBlock Text="Student Attendance" Foreground="White" FontSize="16" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+
+                <!-- Input for total students -->
+                <TextBlock Text="Total Students:" Foreground="White"/>
+                <TextBox x:Name="TotalStudentsTextBox" Margin="0,5,0,10" Text="0"/>
+
+                <!-- Input for present students -->
+                <TextBlock Text="Present Students:" Foreground="White"/>
+                <TextBox x:Name="PresentStudentsTextBox" Margin="0,5,0,10" Text="0"/>
+                
+                <!-- Buttons -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button x:Name="CalculateButton" Content="Calculate" Margin="5"/>
+                    <Button x:Name="ClearButton" Content="Clear" Margin="5"/>
+                </StackPanel>
+
+                <!-- Visual display for the percentage -->
+                <Grid Width="150" Height="150" HorizontalAlignment="Center">
+                    <Ellipse Fill="Black" Stroke="White" StrokeThickness="2"/>
+                    <Ellipse x:Name="AttendanceCircle" Fill="Transparent" Stroke="#FF008000" StrokeThickness="4"/>
+                    <TextBlock x:Name="PercentageTextBlock" Text="0%" Foreground="White" FontSize="36" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Grid>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

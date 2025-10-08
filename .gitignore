@@ -1,0 +1,31 @@
+# Visual Studio
+.vs/
+
+# Build output
+[Bb]in/
+[Oo]bj/
+
+# Publish output
+[Rr]elease/
+[Pp]ublish/
+
+# User-specific files
+*.user
+*.suo
+
+# Rider
+.idea/
+*.sln.iml
+
+# Mac
+.DS_Store
+
+# Executables and libraries
+*.exe
+*.dll
+*.pdb
+*.nupkg
+*.snk
+
+# Build artifacts
+timer_app/
